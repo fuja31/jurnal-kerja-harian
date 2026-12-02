@@ -182,12 +182,25 @@ summary{cursor:pointer;font-weight:800}
 .mini b{font-weight:700;margin-right:4px}
 .hint{font-size:13px;color:var(--warn);margin-top:6px}
 @media (min-width:761px){.kn{display:block}}
+.kn,.ka{display:flex;align-items:center;gap:3px;font-size:10px;line-height:1.25;max-width:100%;min-width:0;padding:0 3px}
+.kn i,.ka i{font-style:normal;flex:0 0 auto}
+.kt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ka{color:var(--ag);font-weight:600}
+.kbs{gap:3px}
+.kc{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:10px;font-weight:700;padding:0 5px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);line-height:15px}
+.kc.late{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.klg em{font-style:normal;margin-right:5px}
+.kp{display:flex;align-items:center;gap:3px;font-size:10px;line-height:1.25;max-width:100%;min-width:0;padding:0 3px;color:var(--blue-dark)}
+.kp i{font-style:normal;flex:0 0 auto}
+.klg label{display:inline-flex;gap:5px;align-items:center;font-weight:600;color:var(--ink);cursor:pointer}
 @media (max-width:760px){
   main{padding-top:16px}
   .row,.dash{grid-template-columns:1fr}
   h1{font-size:24px}
   .kd{min-height:58px;padding:4px 2px}
   .kb{min-width:14px;font-size:9px;padding:0 3px;line-height:14px}
+  .kt{display:none}
+  .kc{font-size:9px;padding:0 3px;line-height:13px}
 }
 @page{size:A4;margin:16mm 14mm}
 @media print{
@@ -238,7 +251,7 @@ summary{cursor:pointer;font-weight:800}
           <div id="listHariIni"></div>
         </div>
         <div class="card wide">
-          <div class="bar noprint" style="margin-bottom:8px;align-items:center"><h2 class="ct" style="flex:2 1 200px;margin:0">Agenda 7 hari ke depan</h2><button class="btn soft" data-go="kalender" style="flex:0 0 auto">Buka kalender</button></div>
+          <div class="bar noprint" style="margin-bottom:8px;align-items:center"><h2 class="ct" style="flex:2 1 200px;margin:0">Agenda dan peringatan 7 hari ke depan</h2><button class="btn soft" data-go="kalender" style="flex:0 0 auto">Buka kalender</button></div>
           <div id="listAgenda"></div>
         </div>
         <div class="card wide"><div class="bar noprint" style="margin-bottom:8px;align-items:center"><h2 class="ct" style="flex:2 1 200px;margin:0">Belum selesai</h2><button class="btn soft" data-openlist="1" style="flex:0 0 auto">Lihat di Jurnal</button></div><div id="listBelum"></div></div>
@@ -273,7 +286,7 @@ summary{cursor:pointer;font-weight:800}
       <div class="bar noprint" style="margin-bottom:16px"><button class="btn" data-agadd="sel" style="flex:0 0 auto">+ Agenda baru</button><button class="btn soft" data-agadd="sel" data-agjenis="libur" style="flex:0 0 auto">+ Hari libur</button></div>
       <form id="agForm" class="card noprint hide" style="margin-bottom:20px" onsubmit="return false">
         <h2 id="agFormJudul" style="margin:0 0 14px;font-size:18px">Agenda baru</h2>
-        <div class="field"><label for="agJenis">Jenis</label><select id="agJenis"><option value="agenda">Agenda / kegiatan</option><option value="libur">Hari libur (libur sekolah, cuti, dll)</option></select></div>
+        <div class="field"><label for="agJenis">Jenis</label><select id="agJenis"><option value="agenda">Agenda / kegiatan</option><option value="libur">Hari libur (libur sekolah, cuti, dll)</option><option value="peringatan">Peringatan tahunan (berulang setiap tahun)</option></select></div>
         <div class="field"><label for="agJudul">Judul agenda</label><input id="agJudul" maxlength="140" placeholder="Contoh: Rapat dewan guru"></div>
         <div class="row">
           <div class="field"><label for="agTgl">Tanggal</label><input type="date" id="agTgl"></div>
@@ -295,7 +308,8 @@ summary{cursor:pointer;font-weight:800}
           <button class="btn" data-kn="0" style="flex:0 0 auto">Hari ini</button>
         </div>
         <div class="kal" id="kalGrid"></div>
-        <div class="klg"><span><i class="b1"></i>Jurnal pekerjaan</span><span><i class="b2"></i>Tenggat to-do</span><span><i class="b3"></i>Arsip (tanggal dokumen / batas kembali)</span><span><i class="b4"></i>Agenda</span><span><i style="background:var(--bad)"></i>Tanggal merah (Minggu dan libur nasional)</span><span><i style="background:var(--lib)"></i>Cuti bersama / hari libur lain</span></div>
+        <div class="klg"><span><em>📝</em>Catatan pekerjaan (angka = jumlah)</span><span><em>⏰</em>Tenggat to-do</span><span><em>🗂️</em>Arsip (tanggal dokumen / batas kembali)</span><span><em>📅</em>Agenda (judul tampil di tanggal)</span><span><em>🎉</em>Libur nasional</span><span><em>🏖️</em>Cuti bersama / hari libur lain</span><span><i style="background:var(--bad)"></i>Merah: Minggu dan libur nasional</span><span><i style="background:var(--lib)"></i>Hijau kebiruan: cuti bersama / libur lain</span></div>
+        <div class="klg noprint" id="kfil"><b>Hari peringatan:</b><label><input type="checkbox" class="cb" data-pk="p" checked>📚 Perpustakaan &amp; literasi</label><label><input type="checkbox" class="cb" data-pk="e" checked>🎓 Pendidikan</label><label><input type="checkbox" class="cb" data-pk="n" checked>⭐ Hari nasional lainnya</label><span><em>🔔</em>Peringatan tahunan buatan Anda</span></div>
       </div>
       <div class="card" id="kalDetail"></div>
     </section>
@@ -782,6 +796,7 @@ summary{cursor:pointer;font-weight:800}
   function cfgFields(){
     Object.keys(CF).forEach(function(id){$(id).value=cfg[CF[id]]||''});
     $('tAuto').checked=cfg.todoAuto!==false;
+    var pk=cfg.pKinds||{};document.querySelectorAll('[data-pk]').forEach(function(c){c.checked=pk[c.dataset.pk]!==false});
     var ro=cfg.rOpts;if(Array.isArray(ro))['rOpt0','rOpt1','rOpt2','rOpt3'].forEach(function(id,i){if(ro[i]!==undefined)$(id).checked=!!ro[i]});
   }
   Object.keys(CF).forEach(function(id){$(id).oninput=function(){cfg[CF[id]]=this.value.trim();saveCfg();renderRekap()}});
@@ -883,18 +898,22 @@ summary{cursor:pointer;font-weight:800}
     data.forEach(function(e){jm[e.tgl]=(jm[e.tgl]||0)+1});
     todos.forEach(function(t){if(t.tenggat&&!t.selesai){var o=tm[t.tenggat]=tm[t.tenggat]||{n:0,late:false};o.n++;if(t.tenggat<today)o.late=true}});
     arsip.forEach(function(a){if(a.tgl)am[a.tgl]=(am[a.tgl]||0)+1;if(a.pinjam&&a.pinjam.batas)am[a.pinjam.batas]=(am[a.pinjam.batas]||0)+1});
-    agenda.forEach(function(a){if(a.jenis==='libur')return;var c=parse(a.tgl),end=parse(a.tglSelesai||a.tgl);for(var n=0;c<=end&&n<62;n++){var kk=iso(c);ag[kk]=(ag[kk]||0)+1;c=new Date(c.getFullYear(),c.getMonth(),c.getDate()+1)}});
+    agenda.forEach(function(a){if(a.jenis==='libur'||a.jenis==='peringatan')return;var c=parse(a.tgl),end=parse(a.tglSelesai||a.tgl);for(var n=0;c<=end&&n<62;n++){var kk=iso(c);(ag[kk]=ag[kk]||[]).push(a);c=new Date(c.getFullYear(),c.getMonth(),c.getDate()+1)}});
     var first=(new Date(calY,calM,1).getDay()+6)%7,dim=new Date(calY,calM+1,0).getDate();
     var h=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(function(x){return '<div class="kh">'+x+'</div>'}).join('');
     for(var i=0;i<first;i++)h+='<div class="kd pad"></div>';
     for(var d=1;d<=dim;d++){
       var k=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),b='';
-      if(jm[k])b+='<i class="kb b1">'+jm[k]+'</i>';
-      if(tm[k])b+='<i class="kb b2'+(tm[k].late?' late':'')+'">'+tm[k].n+'</i>';
-      if(am[k])b+='<i class="kb b3">'+am[k]+'</i>';
-      if(ag[k])b+='<i class="kb b4">'+ag[k]+'</i>';
+      if(jm[k])b+='<i class="kc" title="'+jm[k]+' catatan pekerjaan">📝 '+jm[k]+'</i>';
+      if(tm[k])b+='<i class="kc'+(tm[k].late?' late':'')+'" title="'+tm[k].n+' tenggat to-do">⏰ '+tm[k].n+'</i>';
+      if(am[k])b+='<i class="kc" title="'+am[k]+' arsip">🗂️ '+am[k]+'</i>';
       var hd=holidayOn(k),sun=new Date(calY,calM,d).getDay()===0,hc=(sun||(hd&&hd.t==='n'))?' red':(hd?' lib':'');
-      h+='<button type="button" class="kd'+hc+(k===today?' today':'')+(k===calSel?' sel':'')+'" data-kd="'+k+'" aria-label="'+fmtTgl(k)+(hd?' – '+esc(hd.nama):'')+'"><b>'+d+'</b>'+(hd?'<span class="kn">'+esc(hd.nama)+'</span>':'')+'<span class="kbs">'+b+'</span></button>';
+      var pl=peringatanOn(k),pr='';
+      pl.slice(0,2).forEach(function(p,ix){pr+='<span class="kp" title="'+esc(pl.map(function(q){return q.n}).join(' · '))+'"><i>'+PICON[p.t]+'</i><span class="kt">'+esc(p.n)+(ix===1&&pl.length>2?' +'+(pl.length-2):'')+'</span></span>'});
+      var ags=(ag[k]||[]).slice().sort(function(x,y){return (x.jam||'99')<(y.jam||'99')?-1:1}),at='';
+      ags.slice(0,2).forEach(function(a){var tx=(a.jam?a.jam+' ':'')+a.judul;at+='<span class="ka" title="'+esc(tx)+'"><i>📅</i><span class="kt">'+esc(tx)+'</span></span>'});
+      if(ags.length>2)at+='<span class="ka" title="'+(ags.length-2)+' agenda lainnya"><i>➕</i><span class="kt">'+(ags.length-2)+' agenda lagi</span></span>';
+      h+='<button type="button" class="kd'+hc+(k===today?' today':'')+(k===calSel?' sel':'')+'" data-kd="'+k+'" aria-label="'+fmtTgl(k)+(hd?' – '+esc(hd.nama):'')+'"><b>'+d+'</b>'+(hd?'<span class="kn" title="'+esc(hd.nama)+'"><i>'+(hd.t==='n'?'🎉':'🏖️')+'</i><span class="kt">'+esc(hd.nama)+'</span></span>':'')+pr+at+'<span class="kbs">'+b+'</span></button>';
     }
     $('kalGrid').innerHTML=h;$('kalJudul').textContent=BULAN[calM]+' '+calY;
     var gs=agendaOn(calSel),js=data.filter(function(e){return e.tgl===calSel}),ts=todos.filter(function(t){return t.tenggat===calSel}),
@@ -902,14 +921,16 @@ summary{cursor:pointer;font-weight:800}
     var sh=function(t){return '<h3 class="ct" style="font-size:15px;margin:16px 0 4px">'+t+'</h3>'};
     var out='<div class="bar noprint" style="align-items:center"><h2 class="ct" style="flex:2 1 220px;margin:0">'+fmtTgl(calSel)+'</h2><button class="btn" data-addday="'+calSel+'" style="flex:0 0 auto">+ Pekerjaan</button><button class="btn soft" data-tadd="'+calSel+'" style="flex:0 0 auto">+ To-do</button><button class="btn soft" data-agadd="'+calSel+'" style="flex:0 0 auto">+ Agenda</button></div>';
     var hd0=holidayOn(calSel),sun0=parse(calSel).getDay()===0;
-    if(hd0||sun0){var red0=sun0||(hd0&&hd0.t==='n');out+='<div class="alert '+(red0?'late':'lib')+'" style="margin:12px 0 0;padding:10px 14px"><div>'+(red0?'🔴':'🟦')+'</div><div><b>'+(hd0?(hd0.t==='n'?'Libur nasional':hd0.t==='c'?'Cuti bersama':'Hari libur'):'Hari Minggu')+'</b>'+(hd0?': '+esc(hd0.nama):'')+'</div></div>'}
-    if(gs.length)out+=sh('Agenda')+gs.map(agItem).join('');
-    if(js.length)out+=sh('Jurnal pekerjaan')+js.map(miniJ).join('');
-    if(ts.length)out+=sh('Tenggat to-do')+ts.map(function(t){
+    if(hd0||sun0){var red0=sun0||(hd0&&hd0.t==='n');out+='<div class="alert '+(red0?'late':'lib')+'" style="margin:12px 0 0;padding:10px 14px"><div>'+(hd0?(hd0.t==='n'?'🎉':'🏖️'):'🔴')+'</div><div><b>'+(hd0?(hd0.t==='n'?'Libur nasional':hd0.t==='c'?'Cuti bersama':'Hari libur'):'Hari Minggu')+'</b>'+(hd0?': '+esc(hd0.nama):'')+'</div></div>'}
+    var ps0=peringatanOn(calSel).filter(function(p){return p.t!=='u'});
+    if(ps0.length)out+=sh('⭐ Hari peringatan')+ps0.map(function(p){return '<div class="mini"><i style="font-style:normal">'+PICON[p.t]+'</i><b>'+esc(p.n)+'</b></div>'}).join('');
+    if(gs.length)out+=sh('📅 Agenda')+gs.map(agItem).join('');
+    if(js.length)out+=sh('📝 Catatan pekerjaan')+js.map(miniJ).join('');
+    if(ts.length)out+=sh('⏰ Tenggat to-do')+ts.map(function(t){
       var di=t.selesai?null:dueInfo(t.tenggat);
       return '<div class="titem'+(t.selesai?' done':'')+'"><button class="chk'+(t.selesai?' on':'')+'" data-ttog="'+t.id+'" aria-label="Tandai selesai">'+(t.selesai?'✓':'')+'</button><div><h3>'+esc(t.judul)+'</h3><div>'+(di?'<span class="due '+di.c+'">'+di.x+'</span>':'<span class="due none">Selesai</span>')+'</div></div><div></div></div>';
     }).join('');
-    if(as.length||ls.length)out+=sh('Arsip')+as.map(function(a){return '<div class="item"><div><h3>'+esc(a.perihal)+'</h3><div><span class="tag">'+esc(a.no)+'</span><span class="tag">Tanggal dokumen</span></div></div><div></div></div>'}).join('')+ls.map(function(a){return '<div class="item"><div><h3>'+esc(a.perihal)+'</h3><div><span class="tag">'+esc(a.no)+'</span><span class="tag Dipinjam">Batas kembali: '+esc(a.pinjam.oleh)+'</span></div></div><div></div></div>'}).join('');
+    if(as.length||ls.length)out+=sh('🗂️ Arsip')+as.map(function(a){return '<div class="item"><div><h3>'+esc(a.perihal)+'</h3><div><span class="tag">'+esc(a.no)+'</span><span class="tag">Tanggal dokumen</span></div></div><div></div></div>'}).join('')+ls.map(function(a){return '<div class="item"><div><h3>'+esc(a.perihal)+'</h3><div><span class="tag">'+esc(a.no)+'</span><span class="tag Dipinjam">Batas kembali: '+esc(a.pinjam.oleh)+'</span></div></div><div></div></div>'}).join('');
     if(!gs.length&&!js.length&&!ts.length&&!as.length&&!ls.length)out+='<div class="empty">Belum ada catatan di tanggal ini.</div>';
     $('kalDetail').innerHTML=out;
   }
@@ -938,10 +959,10 @@ summary{cursor:pointer;font-weight:800}
 
   /* agenda */
   var agEditing=0;
-  function agendaOn(k){return agenda.filter(function(a){return a.tgl<=k&&(a.tglSelesai||a.tgl)>=k}).sort(function(a,b){return (a.jam||'99')<(b.jam||'99')?-1:1})}
+  function agendaOn(k){return agenda.filter(function(a){return a.jenis==='peringatan'?a.tgl.slice(5)===k.slice(5):(a.tgl<=k&&(a.tglSelesai||a.tgl)>=k)}).sort(function(a,b){return (a.jam||'99')<(b.jam||'99')?-1:1})}
   function agItem(a){
     var multi=a.tglSelesai&&a.tglSelesai!==a.tgl;
-    return '<div class="item"><div><h3>'+esc(a.judul)+'</h3><div><span class="tag Ag">'+(a.jenis==='libur'?'🏖️ ':'📅 ')+(multi?sd(a.tgl)+' – '+sd(a.tglSelesai):(a.jenis==='libur'?'Hari libur':'Agenda'))+'</span>'+(a.jam?'<span class="tag">🕒 '+esc(a.jam)+'</span>':'')+(a.tempat?'<span class="tag">📍 '+esc(a.tempat)+'</span>':'')+'</div>'+(a.catatan?'<p>'+esc(a.catatan)+'</p>':'')+'</div>'+
+    return '<div class="item"><div><h3>'+esc(a.judul)+'</h3><div><span class="tag Ag">'+(a.jenis==='peringatan'?'🔔 Peringatan tahunan':(a.jenis==='libur'?'🏖️ ':'📅 ')+(multi?sd(a.tgl)+' – '+sd(a.tglSelesai):(a.jenis==='libur'?'Hari libur':'Agenda')))+'</span>'+(a.jam?'<span class="tag">🕒 '+esc(a.jam)+'</span>':'')+(a.tempat?'<span class="tag">📍 '+esc(a.tempat)+'</span>':'')+'</div>'+(a.catatan?'<p>'+esc(a.catatan)+'</p>':'')+'</div>'+
       '<div class="acts"><button class="link" data-agedit="'+a.id+'">Ubah</button><button class="link" style="color:var(--bad)" data-agdel="'+a.id+'">Hapus</button></div></div>';
   }
   function agClose(){agEditing=0;$('agForm').classList.add('hide')}
@@ -955,12 +976,17 @@ summary{cursor:pointer;font-weight:800}
   }
   function renderAgBeranda(){
     var n=new Date(),t0=iso(n),t7=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+7));
-    var l=agenda.filter(function(a){return (a.tglSelesai||a.tgl)>=t0&&a.tgl<=t7}).sort(function(a,b){
+    var l=agenda.filter(function(a){return a.jenis!=='peringatan'&&(a.tglSelesai||a.tgl)>=t0&&a.tgl<=t7}).sort(function(a,b){
       var x=a.tgl<t0?t0:a.tgl,y=b.tgl<t0?t0:b.tgl;return x<y?-1:x>y?1:(a.jam||'99')<(b.jam||'99')?-1:1}).slice(0,6);
-    $('listAgenda').innerHTML=l.length?l.map(function(a){
+    var rowsA=l.map(function(a){
       var di=dueInfo(a.tgl<t0?t0:a.tgl);
-      return '<div class="item"><div><h3>'+esc(a.judul)+'</h3><div><span class="due '+di.c+'">'+di.x+'</span>'+(a.jam?'<span class="tag">🕒 '+esc(a.jam)+'</span>':'')+(a.tempat?'<span class="tag">📍 '+esc(a.tempat)+'</span>':'')+'</div></div><div></div></div>';
-    }).join(''):'<div class="empty">Tidak ada agenda dalam 7 hari ke depan.</div>';
+      return '<div class="item"><div><h3>'+esc(a.judul)+'</h3><div><span class="due '+di.c+'">'+di.x+'</span>'+(a.jam?'<span class="tag">🕒 '+esc(a.jam)+'</span>':'')+(a.tempat?'<span class="tag">📍 '+esc(a.tempat)+'</span>':'')+(a.jenis==='libur'?'<span class="tag">🏖️ Hari libur</span>':'')+'</div></div><div></div></div>';
+    }).join(''),rowsP='';
+    for(var i=0;i<=7;i++){
+      var kk=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i)),di2=dueInfo(kk);
+      peringatanOn(kk).forEach(function(p){rowsP+='<div class="mini"><i style="font-style:normal">'+PICON[p.t]+'</i><b>'+esc(p.n)+'</b><span class="due '+di2.c+'">'+di2.x+'</span></div>'});
+    }
+    $('listAgenda').innerHTML=(rowsA||rowsP)?rowsA+rowsP:'<div class="empty">Tidak ada agenda atau peringatan dalam 7 hari ke depan.</div>';
   }
   $('agBatal').onclick=agClose;
   $('agSimpan').onclick=function(){
@@ -968,7 +994,7 @@ summary{cursor:pointer;font-weight:800}
     if(!j){toast('Isi judul agenda');$('agJudul').focus();return}
     if(!t){toast('Pilih tanggal agenda');return}
     if(ak&&ak<t){toast('Tanggal akhir tidak boleh sebelum tanggal mulai');return}
-    var o={id:agEditing||Date.now(),tgl:t,tglSelesai:ak&&ak!==t?ak:'',jenis:$('agJenis').value,judul:j,jam:$('agJam').value,tempat:$('agTempat').value.trim(),catatan:$('agCatatan').value.trim()};
+    var o={id:agEditing||Date.now(),tgl:t,tglSelesai:ak&&ak!==t&&$('agJenis').value!=='peringatan'?ak:'',jenis:$('agJenis').value,judul:j,jam:$('agJam').value,tempat:$('agTempat').value.trim(),catatan:$('agCatatan').value.trim()};
     var baru=!agEditing;
     if(agEditing)agenda=agenda.map(function(a){return a.id===agEditing?o:a});else agenda.push(o);
     var p=t.split('-');calSel=t;calY=+p[0];calM=+p[1]-1;
@@ -1031,6 +1057,19 @@ summary{cursor:pointer;font-weight:800}
       toast(p[0]==='s'?'Dicatat selesai di jurnal'+(n?' ('+n+' catatan sebelumnya ikut selesai)':''):'Dicatat sebagai Proses; to-do tetap terbuka');
     }else if(d.openlist){show('jurnal');$('qStatus').value='open';$('qBulan').value='';renderJurnal()}
   });
+
+  /* hari peringatan (tanggal tetap setiap tahun). p = perpustakaan dan literasi, e = pendidikan, n = nasional lainnya, u = buatan pengguna */
+  var PERING=[['01-24','Hari Pendidikan Internasional','e'],['02-21','Hari Bahasa Ibu Internasional','p'],['03-20','Hari Dongeng Sedunia','p'],['03-21','Hari Puisi Sedunia','p'],['04-02','Hari Buku Anak Internasional','p'],['04-21','Hari Kartini','n'],['04-23','Hari Buku dan Hak Cipta Sedunia','p'],['04-28','Hari Puisi Nasional','p'],['05-02','Hari Pendidikan Nasional','e'],['05-17','Hari Buku Nasional dan HUT Perpusnas','p'],['05-20','Hari Kebangkitan Nasional','n'],['06-09','Hari Arsip Internasional','p'],['07-23','Hari Anak Nasional','n'],['08-14','Hari Pramuka','n'],['09-08','Hari Aksara Internasional','p'],['09-09','Hari Olahraga Nasional','n'],['09-14','Hari Kunjung Perpustakaan','p'],['10-01','Hari Kesaktian Pancasila','n'],['10-02','Hari Batik Nasional','n'],['10-05','Hari Guru Sedunia','e'],['10-28','Hari Sumpah Pemuda','n'],['11-10','Hari Pahlawan','n'],['11-20','Hari Anak Sedunia','n'],['11-25','Hari Guru Nasional','e'],['11-28','Hari Dongeng Nasional','p'],['12-22','Hari Ibu','n']];
+  var PICON={u:'🔔',p:'📚',e:'🎓',n:'⭐'};
+  function peringatanOn(k){
+    var out=[],md=k.slice(5),y=+k.slice(0,4),kd=cfg.pKinds||{};
+    agenda.forEach(function(a){if(a.jenis==='peringatan'&&a.tgl.slice(5)===md)out.push({n:a.judul,t:'u'})});
+    PERING.forEach(function(x){if(x[0]===md&&kd[x[2]]!==false)out.push({n:x[1],t:x[2]})});
+    if(kd.p!==false&&md.slice(0,2)==='10'){var f=new Date(y,9,1),dd=1+((8-f.getDay())%7)+21;if(+md.slice(3)===dd)out.push({n:'Hari Perpustakaan Sekolah Internasional',t:'p'})}
+    var ord={u:0,p:1,e:2,n:3};
+    return out.sort(function(a,b){return ord[a.t]-ord[b.t]});
+  }
+  document.querySelectorAll('[data-pk]').forEach(function(c){c.onchange=function(){cfg.pKinds=cfg.pKinds||{};cfg.pKinds[c.dataset.pk]=c.checked;saveCfg();render()}});
 
   /* to-do */
   var tEditing=0;
