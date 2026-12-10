@@ -1,6 +1,6 @@
 /* Service worker - Jurnal Pustakawan
    Naikkan nomor versi CACHE bila manifest, ikon, atau sw.js diubah. */
-var CACHE = 'jurnal-pustakawan-v1';
+var CACHE = 'jurnal-pustakawan-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (e) {
