@@ -348,9 +348,10 @@ summary{cursor:pointer;font-weight:800}
         <div class="bar" style="margin:10px 0 14px">
           <label class="rtl" style="flex:1 1 180px"><input type="checkbox" class="cb" id="rOpt0" checked> Kartu ringkasan angka</label>
           <label class="rtl" style="flex:1 1 180px"><input type="checkbox" class="cb" id="rOpt1" checked> Ringkasan per kategori</label>
-          <label class="rtl" style="flex:1 1 180px"><input type="checkbox" class="cb" id="rOpt2" checked> Pekerjaan paling sering</label>
+          <label class="rtl" style="flex:1 1 180px"><input type="checkbox" class="cb" id="rOpt2" checked> Rekap per jenis pekerjaan</label>
           <label class="rtl" style="flex:1 1 180px"><input type="checkbox" class="cb" id="rOpt3" checked> Rincian per tanggal</label>
         </div>
+        <div class="bar" style="margin:0 0 14px"><select id="rTop" aria-label="Jumlah jenis pekerjaan yang ditampilkan"><option value="10">Jenis pekerjaan: 10 teratas</option><option value="20">Jenis pekerjaan: 20 teratas</option><option value="semua">Jenis pekerjaan: semua</option></select><select id="rUrut" aria-label="Urutan jenis pekerjaan"><option value="terbanyak">Urut: terbanyak</option><option value="abjad">Urut: abjad A–Z</option><option value="kategori">Urut: per kategori</option></select></div>
         <div class="bar" style="margin-bottom:0"><button class="btn" id="rCetak" style="flex:0 0 auto">Cetak / simpan PDF</button><button class="btn soft" id="rCsv" style="flex:0 0 auto">Unduh CSV</button></div>
       </div>
       <div id="rIsi"></div>
@@ -797,6 +798,7 @@ summary{cursor:pointer;font-weight:800}
     Object.keys(CF).forEach(function(id){$(id).value=cfg[CF[id]]||''});
     $('tAuto').checked=cfg.todoAuto!==false;
     var pk=cfg.pKinds||{};document.querySelectorAll('[data-pk]').forEach(function(c){c.checked=pk[c.dataset.pk]!==false});
+    if(cfg.rTop)$('rTop').value=cfg.rTop;if(cfg.rUrut)$('rUrut').value=cfg.rUrut;
     var ro=cfg.rOpts;if(Array.isArray(ro))['rOpt0','rOpt1','rOpt2','rOpt3'].forEach(function(id,i){if(ro[i]!==undefined)$(id).checked=!!ro[i]});
   }
   Object.keys(CF).forEach(function(id){$(id).oninput=function(){cfg[CF[id]]=this.value.trim();saveCfg();renderRekap()}});
@@ -856,9 +858,19 @@ summary{cursor:pointer;font-weight:800}
         body+='<h3 class="ct rh">Ringkasan per kategori</h3>'+tbl('<th>Kategori</th><th class="n">Jumlah</th><th class="n">Selesai</th><th class="n">Proses</th><th class="n">Tertunda</th>'+(hb?'<th class="n">Tanpa status</th>':''),kr);
       }
       if($('rOpt2').checked){
-        var cj={};l.forEach(function(e){var o=cj[e.judul]=cj[e.judul]||{t:0,kat:e.kat};o.t++});
-        var jr=Object.keys(cj).sort(function(a,b){return cj[b].t-cj[a].t||a.localeCompare(b)}).slice(0,10).map(function(j,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(j)+'</td><td>'+esc(cj[j].kat)+'</td><td class="n"><b>'+cj[j].t+'</b></td></tr>'}).join('');
-        body+='<h3 class="ct rh">Pekerjaan yang paling sering dikerjakan</h3>'+tbl('<th class="n">No</th><th>Pekerjaan</th><th>Kategori</th><th class="n">Kali</th>',jr);
+        var cj={},ck2=[];
+        l.forEach(function(e){var key=e.kat+'||'+e.judul,o=cj[key];if(!o){o=cj[key]={t:0,kat:e.kat,judul:e.judul};ck2.push(o)}o.t++});
+        var urut=$('rUrut').value,top=$('rTop').value;
+        ck2.sort(function(a,b){
+          if(urut==='abjad')return a.judul.localeCompare(b.judul)||a.kat.localeCompare(b.kat);
+          if(urut==='kategori')return a.kat.localeCompare(b.kat)||b.t-a.t||a.judul.localeCompare(b.judul);
+          return b.t-a.t||a.judul.localeCompare(b.judul);
+        });
+        var tot2=ck2.length,semua=top==='semua',shown=semua?ck2:ck2.slice(0,+top);
+        var jr=shown.map(function(o,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(o.judul)+'</td><td>'+esc(o.kat)+'</td><td class="n"><b>'+o.t+'</b></td></tr>'}).join('');
+        if(semua)jr+='<tr><td></td><td><b>Total ('+tot2+' jenis pekerjaan)</b></td><td></td><td class="n"><b>'+l.length+'</b></td></tr>';
+        var jdl=semua?'Rekap per jenis pekerjaan ('+tot2+' jenis)':urut==='terbanyak'?'Pekerjaan yang paling sering dikerjakan ('+shown.length+' teratas dari '+tot2+' jenis)':'Rekap per jenis pekerjaan ('+shown.length+' dari '+tot2+' jenis)';
+        body+='<h3 class="ct rh">'+jdl+'</h3>'+tbl('<th class="n">No</th><th>Pekerjaan</th><th>Kategori</th><th class="n">Kali</th>',jr);
       }
       if($('rOpt3').checked){
         var rr='',cur='',no=0;
@@ -875,6 +887,7 @@ summary{cursor:pointer;font-weight:800}
   ['rMode','rBulan','rTahun','rDari','rSampai','rKat','rJudul'].forEach(function(id){$(id).oninput=function(){rExcl={};renderRekap()}});
   ['rOpt0','rOpt1','rOpt2','rOpt3'].forEach(function(id){$(id).onchange=function(){cfg.rOpts=['rOpt0','rOpt1','rOpt2','rOpt3'].map(function(x){return $(x).checked});saveCfg();renderRekap()}});
   $('rTglList').addEventListener('change',function(ev){var k=ev.target.dataset.rt;if(!k)return;if(ev.target.checked)delete rExcl[k];else rExcl[k]=true;renderRekap()});
+  ['rTop','rUrut'].forEach(function(id){$(id).onchange=function(){cfg[id]=this.value;saveCfg();renderRekap()}});
   $('rAll').onclick=function(){rExcl={};renderRekap()};
   $('rNone').onclick=function(){rekapPeriode().forEach(function(e){rExcl[e.tgl]=true});renderRekap()};
   $('rCetak').onclick=function(){window.print()};
